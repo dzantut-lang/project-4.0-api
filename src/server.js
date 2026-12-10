@@ -1,0 +1,28 @@
+import 'dotenv/config';
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
+import { query, pool } from './db.js';
+import authRoutes from './routes/auth.js';
+import dataRoutes from './routes/data.js';
+import { notFound,errorHandler } from './middleware/errors.js';
+const required=['DATABASE_URL','JWT_SECRET'];
+for(const key of required) if(!process.env[key]) throw new Error(`Missing required environment variable: ${key}`);
+if(process.env.JWT_SECRET.length<32) throw new Error('JWT_SECRET must contain at least 32 characters.');
+const app=express();
+const origins=(process.env.CORS_ORIGINS||'').split(',').map(x=>x.trim()).filter(Boolean);
+app.disable('x-powered-by');
+app.use(helmet());
+app.use(cors({origin(origin,cb){if(!origin||origins.length===0||origins.includes(origin))return cb(null,true);cb(new Error('Origin not allowed'));},credentials:true}));
+app.use(express.json({limit:'1mb'}));
+app.use('/api',rateLimit({windowMs:15*60*1000,limit:300,standardHeaders:true,legacyHeaders:false}));
+app.get('/health',async(req,res)=>{try{await query('SELECT 1');res.json({status:'ok',service:'project-4.0-api',database:'connected'});}catch{res.status(503).json({status:'degraded',database:'disconnected'});}});
+app.use('/api/auth',authRoutes);
+app.use('/api/data',dataRoutes);
+app.use(notFound);
+app.use(errorHandler);
+const port=Number(process.env.PORT||10000);
+const server=app.listen(port,'0.0.0.0',()=>console.log(`PROJECT 4.0 API listening on ${port}`));
+async function shutdown(){server.close(async()=>{await pool.end();process.exit(0);});}
+process.on('SIGTERM',shutdown);process.on('SIGINT',shutdown);
