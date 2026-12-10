@@ -17,12 +17,13 @@ CREATE TABLE IF NOT EXISTS workouts (
   client_id TEXT NOT NULL DEFAULT gen_random_uuid()::text,
   title VARCHAR(100) NOT NULL,
   minutes INTEGER NOT NULL CHECK(minutes BETWEEN 1 AND 600),
-  notes VARCHAR(2000) NOT NULL DEFAULT '',
+  notes TEXT NOT NULL DEFAULT '',
   date TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   xp INTEGER NOT NULL DEFAULT 0,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 ALTER TABLE workouts ADD COLUMN IF NOT EXISTS client_id TEXT NOT NULL DEFAULT gen_random_uuid()::text;
+ALTER TABLE workouts ALTER COLUMN notes TYPE TEXT;
 CREATE UNIQUE INDEX IF NOT EXISTS workouts_user_client_idx ON workouts(user_id,client_id);
 CREATE INDEX IF NOT EXISTS workouts_user_date_idx ON workouts(user_id,date DESC);
 CREATE TABLE IF NOT EXISTS assessments (
