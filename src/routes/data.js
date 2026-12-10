@@ -6,8 +6,8 @@ const router=Router();
 router.use(requireAuth);
 const schemas={
  profile:z.object({name:z.string().trim().min(1).max(60),goal:z.string().trim().max(100)}),
- workout:z.object({clientId:z.string().min(1).max(100),title:z.string().trim().min(1).max(100),minutes:z.number().int().min(1).max(600),notes:z.string().max(2000).optional().default(''),date:z.string().datetime().optional(),xp:z.number().int().min(0).max(1000).optional().default(0)}),
- assessment:z.object({clientId:z.string().min(1).max(100),weight:z.number().positive().max(500).nullable().optional(),waist:z.number().positive().max(300).nullable().optional(),fat:z.number().min(0).max(70).nullable().optional(),muscle:z.number().positive().max(300).nullable().optional(),notes:z.string().max(2000).optional().default(''),date:z.string().datetime().optional()})
+ workout:z.object({clientId:z.string().min(1).max(100),title:z.string().trim().min(1).max(100),minutes:z.number().int().min(1).max(600),notes:z.string().max(20000).optional().default(''),date:z.string().datetime().optional(),xp:z.number().int().min(0).max(1000).optional().default(0)}),
+ assessment:z.object({clientId:z.string().min(1).max(100),weight:z.number().positive().max(500).nullable().optional(),waist:z.number().positive().max(300).nullable().optional(),fat:z.number().min(0).max(70).nullable().optional(),muscle:z.number().positive().max(300).nullable().optional(),notes:z.string().max(2000).optional().default('') ,date:z.string().datetime().optional()})
 };
 router.get('/sync',async(req,res,next)=>{
  try{
